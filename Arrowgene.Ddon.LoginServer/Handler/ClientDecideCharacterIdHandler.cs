@@ -23,6 +23,20 @@ namespace Arrowgene.Ddon.LoginServer.Handler
 
         public override PacketQueue Handle(LoginClient client, C2LDecideCharacterIdReq request)
         {
+            // The session key carries this character ID and the game server loads whichever character it names, so
+            // without this check a logged-in player could enter the game as another account's character.
+            if (client.Account == null)
+            {
+                throw new ResponseErrorException(ErrorCode.ERROR_CODE_AUTH_NOT_LOGIN,
+                    $"[SECURITY] Refused character {request.CharacterId}: the connection has not logged in", true);
+            }
+
+            if (!AccountCharacters.IsOwnCharacter(Database, client.Account.Id, request.CharacterId))
+            {
+                throw new ResponseErrorException(ErrorCode.ERROR_CODE_CHARACTER_DATA_INVALID_CHARACTER_ID,
+                    $"[SECURITY] Refused character {request.CharacterId}: it is not a character of account {client.Account.Id}", true);
+            }
+
             PacketQueue packetQueue = new();
 
             client.SelectedCharacterId = request.CharacterId;

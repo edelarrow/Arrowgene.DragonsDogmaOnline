@@ -85,19 +85,28 @@ namespace Arrowgene.Ddon.LoginServer
         {
             SetFallbackHandler(new FallbackHandler<LoginClient>(this));
 
+            // Before login a connection may only do the handshake, log in and ping.
             AddHandler(new ClientChallengeHandler(this));
             AddHandler(new ClientLoginHandler(this));
             AddHandler(new ClientPingHandler(this));
-            AddHandler(new GetErrorMessageListHandler(this));
-            AddHandler(new GetLoginSettingHandler(this));
-            AddHandler(new GpCourseGetInfoHandler(this));
-            AddHandler(new GetCharacterListHandler(this));
-            AddHandler(new DeleteCharacterHandler(this));
-            AddHandler(new ClientDecideCharacterIdHandler(this));
-            AddHandler(new ClientGetGameSessionKeyHandler(this));
-            AddHandler(new ClientLogoutHandler(this));
-            AddHandler(new CreateCharacterHandler(this));
-            AddHandler(new ClientDecideCancelCharacterHandler(this));
+
+            // Everything else needs a logged-in connection. Any of these from a connection that has not logged in
+            // closes it without running the handler (see LoginRequiredHandler).
+            AddLoginRequiredHandler(new GetErrorMessageListHandler(this));
+            AddLoginRequiredHandler(new GetLoginSettingHandler(this));
+            AddLoginRequiredHandler(new GpCourseGetInfoHandler(this));
+            AddLoginRequiredHandler(new GetCharacterListHandler(this));
+            AddLoginRequiredHandler(new DeleteCharacterHandler(this));
+            AddLoginRequiredHandler(new ClientDecideCharacterIdHandler(this));
+            AddLoginRequiredHandler(new ClientGetGameSessionKeyHandler(this));
+            AddLoginRequiredHandler(new ClientLogoutHandler(this));
+            AddLoginRequiredHandler(new CreateCharacterHandler(this));
+            AddLoginRequiredHandler(new ClientDecideCancelCharacterHandler(this));
+        }
+
+        private void AddLoginRequiredHandler(IPacketHandler<LoginClient> handler)
+        {
+            AddHandler(new LoginRequiredHandler(handler));
         }
     }
 }

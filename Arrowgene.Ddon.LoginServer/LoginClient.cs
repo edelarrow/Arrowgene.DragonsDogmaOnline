@@ -25,5 +25,8 @@ namespace Arrowgene.Ddon.LoginServer
         public Account Account { get; set; }
 
         public uint SelectedCharacterId { get; set; }
+
+        /// <summary>Set once this connection sent a packet that needs a login before logging in; it is being closed.</summary>
+        public bool RefusedBeforeLogin { get; set; }
     }
 }

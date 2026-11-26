@@ -16,6 +16,8 @@ namespace Arrowgene.Ddon.GameServer.Handler
 
         public override S2CMailSystemMailGetTextRes Handle(GameClient client, C2SMailSystemMailGetTextReq request)
         {
+            // Only a logged-in character that owns this mail may read it.
+            MailGuard.RequireOwnSystemMail(client.Character, Server.Database, request.MailId);
             var message = Server.Database.SelectSystemMailMessage(request.MailId);
             var attachments = Server.Database.SelectAttachmentsForSystemMail(request.MailId);
 

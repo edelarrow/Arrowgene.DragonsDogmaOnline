@@ -14,6 +14,8 @@ namespace Arrowgene.Ddon.GameServer.Handler
 
         public override S2CMailMailDeleteRes Handle(GameClient client, C2SMailMailDeleteReq request)
         {
+            // Only a logged-in character that owns this mail may delete it.
+            MailGuard.RequireOwnPlayerMail(client.Character, Server.Database, request.MailId);
             Server.Database.DeleteMailMessage(request.MailId);
             return new()
             {

@@ -16,6 +16,8 @@ namespace Arrowgene.Ddon.GameServer.Handler
 
         public override S2CMailSystemGetAllItemRes Handle(GameClient client, C2SMailSystemMailGetAllItemReq request)
         {
+            // Only a logged-in character that owns this mail may take its attachments.
+            MailGuard.RequireOwnSystemMail(client.Character, Server.Database, request.MessageId);
             var result = new S2CMailSystemGetAllItemRes()
             {
                 MessageId = request.MessageId,
